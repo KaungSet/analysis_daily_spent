@@ -31,6 +31,29 @@
                 <p class="text-2xl font-semibold">
                     {{ number_format($dailyBudget, 2) }}
                 </p>
+                @if ($daysExceededDailyBudget->isNotEmpty())
+
+                    <div class="mt-4 rounded-sm border border-dashed border-[#e3e3e0] dark:border-[#3E3E3A] bg-[#f9f9f6] dark:bg-[#1b1b18] px-3 py-2 text-xs">
+                        <p class="font-medium mb-1">Recent days over budget</p>
+                        <ul class="space-y-0.5">
+                            @foreach ($daysExceededDailyBudget->take(100) as $day)
+                                <li class="flex justify-between">
+                                    <span>{{ \Carbon\Carbon::parse($day['date'])->format('M d, Y') }}</span>
+                                    <span class="font-medium">{{ number_format($day['amount'], 2) }}</span>
+                                </li>
+                            @endforeach
+                        </ul>
+                        <!-- @if ($daysExceededDailyBudget->count() > 3)
+                            <p class="mt-1 text-[11px] text-[#706f6c] dark:text-[#A1A09A]">
+                                And {{ $daysExceededDailyBudget->count() - 3 }} more day(s) over budget.
+                            </p>
+                        @endif -->
+                    </div>
+                @else
+                    <p class="mt-3 text-xs text-[#706f6c] dark:text-[#A1A09A]">
+                        No days have exceeded your daily budget in this cycle.
+                    </p>
+                @endif
             </div>
             <div class="rounded-lg border border-[#e3e3e0] dark:border-[#3E3E3A] bg-white dark:bg-[#161615] p-4">
                 <p class="text-xs text-[#706f6c] dark:text-[#A1A09A] mb-1">This month / year expenses</p>
@@ -42,6 +65,62 @@
                     <span class="font-semibold">{{ number_format($yearlyExpense, 2) }}</span>
                     <span class="text-[#706f6c] dark:text-[#A1A09A]"> this year</span>
                 </p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="rounded-lg border border-[#e3e3e0] dark:border-[#3E3E3A] bg-white dark:bg-[#161615] p-4 sm:col-span-2 lg:col-span-1">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <p class="text-xs text-[#706f6c] dark:text-[#A1A09A]">Remaining balance by month</p>
+                    <form method="GET" action="{{ route('dashboard') }}" class="text-xs">
+                        <select
+                            name="balance_month"
+                            onchange="this.form.submit()"
+                            class="rounded-sm border border-[#e3e3e0] dark:border-[#3E3E3A] bg-white dark:bg-[#161615] px-2 py-1"
+                        >
+                            @php
+                                $monthSelectBase = \Carbon\Carbon::now()->copy()->startOfYear();
+                            @endphp
+                            @for ($i = 0; $i < 12; $i++)
+                                @php
+                                    $optionMonth = $monthSelectBase->copy()->addMonths($i);
+                                    $value = $optionMonth->format('Y-m');
+                                @endphp
+                                <option value="{{ $value }}" @selected($balanceMonth->format('Y-m') === $value)>
+                                    {{ $optionMonth->format('M Y') }}
+                                </option>
+                            @endfor
+                        </select>
+                    </form>
+                </div>
+                <div class="mt-1 rounded-sm border border-dashed border-[#e3e3e0] dark:border-[#3E3E3A] bg-[#f9f9f6] dark:bg-[#1b1b18] px-3 py-2 text-xs space-y-2">
+                    <div class="flex justify-between">
+                        <span>{{ $balanceMonth->format('M Y') }}</span>
+                        <span class="font-semibold">{{ number_format($remainingBalanceByMonth, 2) }}</span>
+                    </div>
+                    <div class="max-h-40 overflow-y-auto mt-1 border-t border-[#e3e3e0] dark:border-[#3E3E3A] pt-2">
+                        @if ($dailyRemainingByMonth->isEmpty())
+                            <p class="text-[11px] text-[#706f6c] dark:text-[#A1A09A]">
+                                No expenses recorded for this month yet.
+                            </p>
+                        @else
+                            <table class="w-full text-[11px]">
+                                <tbody>
+                                    @foreach ($dailyRemainingByMonth as $day)
+                                        <tr class="flex justify-between">
+                                            <td class="pr-2">
+                                                {{ \Carbon\Carbon::parse($day['date'])->format('M d') }}
+                                            </td>
+                                            <td class="text-right">
+                                                {{ number_format($day['remaining'], 2) }}
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        @endif
+                    </div>
+                </div>
             </div>
         </div>
 

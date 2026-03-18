@@ -55,6 +55,14 @@ class DashboardController extends Controller
             ->map(fn ($group) => $group->sum('amount'))
             ->sortKeys();
 
+        $daysExceededDailyBudget = $dailyExpenses
+            ->filter(fn ($amount) => $amount > $dailyBudget)
+            ->map(fn ($amount, $date) => [
+                'date' => $date,
+                'amount' => $amount,
+            ])
+            ->values();
+
         $dailyIncomes = $transactions
             ->where('type', 'income')
             ->groupBy(fn ($t) => $t->transaction_date->format('Y-m-d'))
@@ -137,6 +145,54 @@ class DashboardController extends Controller
 
         $incomeByMonthValues = $incomeByMonth->values()->values();
 
+        // Remaining balance by month (simple income - expense per month)
+        $balanceMonthInput = $request->query('balance_month');
+        if ($balanceMonthInput) {
+            try {
+                $balanceMonth = Carbon::createFromFormat('Y-m', $balanceMonthInput)->startOfMonth();
+            } catch (\Throwable $e) {
+                $balanceMonth = $currentMonthStart->copy();
+            }
+        } else {
+            $balanceMonth = $currentMonthStart->copy();
+        }
+
+        $balanceMonthStart = $balanceMonth->copy()->startOfMonth();
+        $balanceMonthEnd = $balanceMonth->copy()->endOfMonth();
+
+        $balanceMonthIncome = Transaction::where('user_id', $user->id)
+            ->where('type', 'income')
+            ->whereBetween('transaction_date', [$balanceMonthStart, $balanceMonthEnd])
+            ->sum('amount');
+
+        $balanceMonthExpense = Transaction::where('user_id', $user->id)
+            ->where('type', 'expense')
+            ->whereBetween('transaction_date', [$balanceMonthStart, $balanceMonthEnd])
+            ->sum('amount');
+
+        $remainingBalanceByMonth = $balanceMonthIncome - $balanceMonthExpense;
+
+        // Remaining balance by day within selected month
+        $monthlyExpensesByDay = Transaction::where('user_id', $user->id)
+            ->where('type', 'expense')
+            ->whereBetween('transaction_date', [$balanceMonthStart, $balanceMonthEnd])
+            ->orderBy('transaction_date')
+            ->get()
+            ->groupBy(fn ($t) => $t->transaction_date->format('Y-m-d'))
+            ->map(fn ($group) => $group->sum('amount'))
+            ->sortKeys();
+
+        $runningExpense = 0;
+        $dailyRemainingByMonth = $monthlyExpensesByDay->map(function ($expense, $date) use ($balanceMonthIncome, &$runningExpense) {
+            $runningExpense += $expense;
+
+            return [
+                'date' => $date,
+                'expense' => $expense,
+                'remaining' => $balanceMonthIncome - $runningExpense,
+            ];
+        })->values();
+
         return view('dashboard', [
             'user' => $user,
             'cycleStart' => $cycleStart,
@@ -148,6 +204,7 @@ class DashboardController extends Controller
             'dailyBudget' => $dailyBudget,
             'dailyExpenses' => $dailyExpenses,
             'dailyIncomes' => $dailyIncomes,
+            'daysExceededDailyBudget' => $daysExceededDailyBudget,
             'monthlyExpense' => $monthlyExpense,
             'yearlyExpense' => $yearlyExpense,
             'categories' => $categories,
@@ -161,6 +218,9 @@ class DashboardController extends Controller
             'filteredExpenseTotal' => $filteredExpenseTotal,
             'incomeByMonthLabels' => $incomeByMonthLabels,
             'incomeByMonthValues' => $incomeByMonthValues,
+            'balanceMonth' => $balanceMonth,
+            'remainingBalanceByMonth' => $remainingBalanceByMonth,
+            'dailyRemainingByMonth' => $dailyRemainingByMonth,
         ]);
     }
 
