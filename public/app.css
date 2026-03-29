@@ -1,0 +1,37 @@
+/* App overrides for Bootstrap (no Vite) */
+
+:root {
+  --app-accent: #f53003;
+}
+
+.app-brand-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--app-accent);
+  background: color-mix(in srgb, var(--app-accent) 12%, transparent);
+}
+
+/* Better dark surfaces */
+[data-bs-theme="dark"] body {
+  background-color: #0a0a0a;
+}
+
+[data-bs-theme="dark"] .navbar.bg-body-tertiary {
+  background-color: rgba(22, 22, 21, 0.85) !important;
+  backdrop-filter: blur(10px);
+}
+
+.link-accent {
+  color: var(--app-accent);
+}
+
+.link-accent:hover {
+  color: color-mix(in srgb, var(--app-accent) 85%, black);
+}
+

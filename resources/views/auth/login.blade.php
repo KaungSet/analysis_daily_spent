@@ -1,14 +1,17 @@
 @php use Illuminate\Support\Facades\Route; @endphp
 
 <x-layouts.app>
-    <div class="max-w-md mx-auto">
-        <h2 class="text-xl font-semibold mb-4">Log in</h2>
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-6 col-lg-5">
+            <div class="card">
+                <div class="card-body">
+                    <h2 class="h5 fw-semibold mb-3">Log in</h2>
 
-        <form method="POST" action="{{ route('login') }}" class="space-y-4">
+                    <form method="POST" action="{{ route('login') }}" class="vstack gap-3">
             @csrf
 
             <div>
-                <label for="email" class="block text-sm mb-1">Email</label>
+                <label for="email" class="form-label small mb-1">Email</label>
                 <input
                     id="email"
                     name="email"
@@ -16,33 +19,29 @@
                     value="{{ old('email') }}"
                     required
                     autofocus
-                    class="w-full rounded-sm border border-[#e3e3e0] dark:border-[#3E3E3A] bg-white dark:bg-[#161615] px-3 py-2 text-sm"
+                            class="form-control"
                 >
             </div>
 
             <div>
-                <label for="password" class="block text-sm mb-1">Password</label>
+                <label for="password" class="form-label small mb-1">Password</label>
                 <input
                     id="password"
                     name="password"
                     type="password"
                     required
-                    class="w-full rounded-sm border border-[#e3e3e0] dark:border-[#3E3E3A] bg-white dark:bg-[#161615] px-3 py-2 text-sm"
+                            class="form-control"
                 >
             </div>
 
-            <div class="flex items-center justify-between text-sm">
-                <label class="inline-flex items-center gap-2">
-                    <input
-                        type="checkbox"
-                        name="remember"
-                        class="rounded-sm border border-[#e3e3e0] dark:border-[#3E3E3A]"
-                    >
-                    <span>Remember me</span>
-                </label>
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="remember" id="remember">
+                    <label class="form-check-label" for="remember">Remember me</label>
+                </div>
 
                 @if (Route::has('register'))
-                    <a href="{{ route('register') }}" class="text-[#f53003] dark:text-[#FF4433] underline underline-offset-4">
+                    <a href="{{ route('register') }}" class="link-accent text-decoration-underline">
                         Create account
                     </a>
                 @endif
@@ -51,12 +50,15 @@
             <div>
                 <button
                     type="submit"
-                    class="w-full px-4 py-2 rounded-sm bg-[#1b1b18] text-white text-sm border border-black hover:bg-black"
+                            class="btn btn-primary w-100"
                 >
                     Log in
                 </button>
             </div>
         </form>
+                </div>
+            </div>
+        </div>
     </div>
 </x-layouts.app>
 

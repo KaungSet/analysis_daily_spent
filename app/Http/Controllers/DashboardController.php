@@ -57,6 +57,7 @@ class DashboardController extends Controller
 
         $daysExceededDailyBudget = $dailyExpenses
             ->filter(fn ($amount) => $amount > $dailyBudget)
+            ->sortKeysDesc()
             ->map(fn ($amount, $date) => [
                 'date' => $date,
                 'amount' => $amount,
@@ -73,6 +74,11 @@ class DashboardController extends Controller
         $currentMonthEnd = $today->copy()->endOfMonth();
         $currentYearStart = $today->copy()->startOfYear();
         $currentYearEnd = $today->copy()->endOfYear();
+
+        $monthlyIncome = Transaction::where('user_id', $user->id)
+            ->where('type', 'income')
+            ->whereBetween('transaction_date', [$currentMonthStart, $currentMonthEnd])
+            ->sum('amount');
 
         $monthlyExpense = Transaction::where('user_id', $user->id)
             ->where('type', 'expense')
@@ -191,7 +197,7 @@ class DashboardController extends Controller
                 'expense' => $expense,
                 'remaining' => $balanceMonthIncome - $runningExpense,
             ];
-        })->values();
+        })->sortByDesc('date')->values();
 
         return view('dashboard', [
             'user' => $user,
@@ -205,6 +211,7 @@ class DashboardController extends Controller
             'dailyExpenses' => $dailyExpenses,
             'dailyIncomes' => $dailyIncomes,
             'daysExceededDailyBudget' => $daysExceededDailyBudget,
+            'monthlyIncome' => $monthlyIncome,
             'monthlyExpense' => $monthlyExpense,
             'yearlyExpense' => $yearlyExpense,
             'categories' => $categories,

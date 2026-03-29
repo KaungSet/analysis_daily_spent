@@ -1,30 +1,33 @@
 <x-layouts.app>
-    <div class="max-w-md">
-        <h1 class="text-xl font-semibold mb-4">Edit transaction</h1>
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
+            <div class="card">
+                <div class="card-body">
+                    <h1 class="h5 fw-semibold mb-3">Edit transaction</h1>
 
-        <form method="POST" action="{{ route('transactions.update', $transaction) }}" class="space-y-4">
+                    <form method="POST" action="{{ route('transactions.update', $transaction) }}" class="vstack gap-3">
             @csrf
             @method('PUT')
 
             <div>
-                <label class="block text-sm mb-1">Type</label>
+                <label class="form-label small mb-1">Type</label>
                 @php
                     $type = old('type', $transaction->type);
                 @endphp
-                <div class="flex items-center gap-4 text-sm">
-                    <label class="inline-flex items-center gap-2">
-                        <input type="radio" name="type" value="income" {{ $type === 'income' ? 'checked' : '' }}>
-                        <span>Income</span>
-                    </label>
-                    <label class="inline-flex items-center gap-2">
-                        <input type="radio" name="type" value="expense" {{ $type === 'expense' ? 'checked' : '' }}>
-                        <span>Expense</span>
-                    </label>
+                <div class="d-flex gap-3">
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="type" id="type_income" value="income" {{ $type === 'income' ? 'checked' : '' }}>
+                        <label class="form-check-label" for="type_income">Income</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="type" id="type_expense" value="expense" {{ $type === 'expense' ? 'checked' : '' }}>
+                        <label class="form-check-label" for="type_expense">Expense</label>
+                    </div>
                 </div>
             </div>
 
             <div>
-                <label for="amount" class="block text-sm mb-1">Amount</label>
+                <label for="amount" class="form-label small mb-1">Amount</label>
                 <input
                     id="amount"
                     name="amount"
@@ -33,13 +36,13 @@
                     min="0"
                     value="{{ old('amount', $transaction->amount) }}"
                     required
-                    class="w-full rounded-sm border border-[#e3e3e0] dark:border-[#3E3E3A] bg-white dark:bg-[#161615] px-3 py-2 text-sm"
+                    class="form-control"
                 >
             </div>
 
             <div>
-                <label for="transaction_date" class="block text-sm mb-1">Date</label>
-                <div class="relative">
+                <label for="transaction_date" class="form-label small mb-1">Date</label>
+                <div class="input-group">
                     <input
                         id="transaction_date"
                         name="transaction_date"
@@ -47,22 +50,18 @@
                         value="{{ old('transaction_date', $transaction->transaction_date->toDateString()) }}"
                         required
                         autocomplete="off"
-                        class="w-full rounded-sm border border-[#e3e3e0] dark:border-[#3E3E3A] bg-white dark:bg-[#161615] px-3 py-2 text-sm pr-9"
+                        class="form-control"
                     >
-                    <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-[#706f6c] dark:text-[#A1A09A]">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                            <path d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v9a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3A1 1 0 006 2zm0 6a1 1 0 011-1h1v1a1 1 0 102 0V7h1a1 1 0 011 1v1h-1a1 1 0 100 2h1v1a1 1 0 01-1 1h-1v-1a1 1 0 10-2 0v1H9a1 1 0 01-1-1v-1h1a1 1 0 100-2H8V8z" />
-                        </svg>
-                    </span>
+                    <span class="input-group-text">📅</span>
                 </div>
             </div>
 
             <div>
-                <label for="expense_category_id" class="block text-sm mb-1">Category (for expenses)</label>
+                <label for="expense_category_id" class="form-label small mb-1">Category (for expenses)</label>
                 <select
                     id="expense_category_id"
                     name="expense_category_id"
-                    class="w-full rounded-sm border border-[#e3e3e0] dark:border-[#3E3E3A] bg-white dark:bg-[#161615] px-3 py-2 text-sm"
+                    class="form-select"
                 >
                     <option value="">Select category</option>
                     @foreach ($categories as $category)
@@ -77,27 +76,27 @@
             </div>
 
             <div>
-                <label for="description" class="block text-sm mb-1">Description (optional)</label>
+                <label for="description" class="form-label small mb-1">Description (optional)</label>
                 <textarea
                     id="description"
                     name="description"
                     rows="3"
-                    class="w-full rounded-sm border border-[#e3e3e0] dark:border-[#3E3E3A] bg-white dark:bg-[#161615] px-3 py-2 text-sm"
+                    class="form-control"
                 >{{ old('description', $transaction->description) }}</textarea>
             </div>
 
-            <div class="flex items-center justify-between">
-                <a href="{{ route('transactions.show', $transaction) }}" class="text-sm underline underline-offset-2">
+            <div class="d-flex justify-content-between align-items-center pt-2">
+                <a href="{{ route('transactions.show', $transaction) }}" class="btn btn-link px-0">
                     Cancel
                 </a>
-                <button
-                    type="submit"
-                    class="px-4 py-2 rounded-sm bg-[#1b1b18] text-white text-sm border border-black hover:bg-black"
-                >
+                <button type="submit" class="btn btn-primary">
                     Update transaction
                 </button>
             </div>
         </form>
+                </div>
+            </div>
+        </div>
     </div>
 
     {{-- Flatpickr calendar for transaction date --}}

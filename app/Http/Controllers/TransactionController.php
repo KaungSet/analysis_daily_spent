@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\ExpenseCategory;
 use App\Models\Transaction;
 use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -38,6 +39,32 @@ class TransactionController extends Controller
             'transactions' => $transactions,
             'startDate' => $startDate,
             'endDate' => $endDate,
+        ]);
+    }
+
+    public function byDate(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'date' => ['required', 'date_format:Y-m-d'],
+        ]);
+
+        $transactions = Transaction::with('category')
+            ->where('user_id', Auth::id())
+            ->whereDate('transaction_date', $validated['date'])
+            ->orderBy('id')
+            ->get();
+
+        return response()->json([
+            'transactions' => $transactions->map(function (Transaction $t) {
+                return [
+                    'id' => $t->id,
+                    'type' => $t->type,
+                    'formatted_amount' => number_format($t->amount, 2),
+                    'description' => $t->description,
+                    'category_name' => $t->category?->name,
+                    'show_url' => route('transactions.show', $t),
+                ];
+            }),
         ]);
     }
 

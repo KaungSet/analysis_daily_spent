@@ -1,82 +1,113 @@
 <x-layouts.app>
-    <div class="space-y-6">
-        <div class="flex items-center justify-between gap-4">
+    <div class="vstack gap-4">
+        <div class="d-flex align-items-center justify-content-between gap-3 flex-wrap">
             <div>
-                <h1 class="text-xl font-semibold mb-1">Hi {{ $user->name }},</h1>
-                <p class="text-sm text-[#706f6c] dark:text-[#A1A09A]">
+                <h1 class="h4 fw-semibold mb-1">Hi {{ $user->name }},</h1>
+                <p class="text-body-secondary mb-0">
                     Here’s an overview of your current cycle
                     ({{ $cycleStart->format('M d, Y') }} – {{ $cycleEnd->format('M d, Y') }}).
                 </p>
             </div>
-            <div class="text-right text-xs text-[#706f6c] dark:text-[#A1A09A]">
-                <p>Today: {{ now()->format('M d, Y') }}</p>
+            <div class="text-end text-body-secondary small">
+                <p class="mb-0">Today: {{ now()->format('M d, Y') }}</p>
             </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="rounded-lg border border-[#e3e3e0] dark:border-[#3E3E3A] bg-white dark:bg-[#161615] p-4">
-                <p class="text-xs text-[#706f6c] dark:text-[#A1A09A] mb-1">Remaining balance</p>
-                <p class="text-2xl font-semibold">
+        <div class="row g-3">
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="text-body-secondary small mb-1">Remaining balance</div>
+                        <div class="fs-3 fw-semibold">
                     {{ number_format($remainingBalance, 2) }}
-                </p>
-            </div>
-            <div class="rounded-lg border border-[#e3e3e0] dark:border-[#3E3E3A] bg-white dark:bg-[#161615] p-4">
-                <p class="text-xs text-[#706f6c] dark:text-[#A1A09A] mb-1">Days left in cycle</p>
-                <p class="text-2xl font-semibold">
-                    {{ $daysLeft }}
-                </p>
-            </div>
-            <div class="rounded-lg border border-[#e3e3e0] dark:border-[#3E3E3A] bg-white dark:bg-[#161615] p-4">
-                <p class="text-xs text-[#706f6c] dark:text-[#A1A09A] mb-1">Daily budget allowance</p>
-                <p class="text-2xl font-semibold">
-                    {{ number_format($dailyBudget, 2) }}
-                </p>
-                @if ($daysExceededDailyBudget->isNotEmpty())
-
-                    <div class="mt-4 rounded-sm border border-dashed border-[#e3e3e0] dark:border-[#3E3E3A] bg-[#f9f9f6] dark:bg-[#1b1b18] px-3 py-2 text-xs">
-                        <p class="font-medium mb-1">Recent days over budget</p>
-                        <ul class="space-y-0.5">
-                            @foreach ($daysExceededDailyBudget->take(100) as $day)
-                                <li class="flex justify-between">
-                                    <span>{{ \Carbon\Carbon::parse($day['date'])->format('M d, Y') }}</span>
-                                    <span class="font-medium">{{ number_format($day['amount'], 2) }}</span>
-                                </li>
-                            @endforeach
-                        </ul>
-                        <!-- @if ($daysExceededDailyBudget->count() > 3)
-                            <p class="mt-1 text-[11px] text-[#706f6c] dark:text-[#A1A09A]">
-                                And {{ $daysExceededDailyBudget->count() - 3 }} more day(s) over budget.
-                            </p>
-                        @endif -->
+                        </div>
+                        <div class="mt-3 pt-3 border-top small">
+                            <div class="d-flex justify-content-between align-items-baseline gap-2 mb-2">
+                                <span class="text-body-secondary">This month total income</span>
+                                <span class="fw-semibold text-nowrap">{{ number_format($monthlyIncome, 2) }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-baseline gap-2 mb-0">
+                                <span class="text-body-secondary">This month total expense</span>
+                                <span class="fw-semibold text-nowrap">{{ number_format($monthlyExpense, 2) }}</span>
+                            </div>
+                        </div>
                     </div>
-                @else
-                    <p class="mt-3 text-xs text-[#706f6c] dark:text-[#A1A09A]">
-                        No days have exceeded your daily budget in this cycle.
-                    </p>
-                @endif
+                </div>
             </div>
-            <div class="rounded-lg border border-[#e3e3e0] dark:border-[#3E3E3A] bg-white dark:bg-[#161615] p-4">
-                <p class="text-xs text-[#706f6c] dark:text-[#A1A09A] mb-1">This month / year expenses</p>
-                <p class="text-sm">
-                    <span class="font-semibold">{{ number_format($monthlyExpense, 2) }}</span>
-                    <span class="text-[#706f6c] dark:text-[#A1A09A]"> this month</span>
-                </p>
-                <p class="text-sm">
-                    <span class="font-semibold">{{ number_format($yearlyExpense, 2) }}</span>
-                    <span class="text-[#706f6c] dark:text-[#A1A09A]"> this year</span>
-                </p>
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="text-body-secondary small mb-1">Days left in cycle</div>
+                        <div class="fs-3 fw-semibold">
+                    {{ $daysLeft }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="text-body-secondary small mb-1">Daily budget allowance</div>
+                        <div class="fs-3 fw-semibold">
+                    {{ number_format($dailyBudget, 2) }}
+                        </div>
+                        @if ($daysExceededDailyBudget->isNotEmpty())
+
+                            <div class="mt-3">
+                                <div class="small fw-semibold mb-2">Days over budget</div>
+                                <div class="overflow-y-auto small" style="max-height: 180px;">
+                                    <div class="list-group list-group-flush">
+                                        @foreach ($daysExceededDailyBudget as $day)
+                                            @php $dayLabel = \Carbon\Carbon::parse($day['date'])->format('M d, Y'); @endphp
+                                            <button
+                                                type="button"
+                                                class="list-group-item list-group-item-action d-flex justify-content-between align-items-center px-0 js-day-budget-transactions"
+                                                data-date="{{ $day['date'] }}"
+                                                data-date-label="{{ $dayLabel }}"
+                                            >
+                                                <span>{{ $dayLabel }}</span>
+                                                <span class="fw-semibold">{{ number_format($day['amount'], 2) }}</span>
+                                            </button>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            </div>
+                        @else
+                            <div class="text-body-secondary small mt-2">
+                        No days have exceeded your daily budget in this cycle.
+                            </div>
+                        @endif
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="text-body-secondary small mb-1">This month / year expenses</div>
+                        <div class="small">
+                            <span class="fw-semibold">{{ number_format($monthlyExpense, 2) }}</span>
+                            <span class="text-body-secondary"> this month</span>
+                        </div>
+                        <div class="small">
+                            <span class="fw-semibold">{{ number_format($yearlyExpense, 2) }}</span>
+                            <span class="text-body-secondary"> this year</span>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="rounded-lg border border-[#e3e3e0] dark:border-[#3E3E3A] bg-white dark:bg-[#161615] p-4 sm:col-span-2 lg:col-span-1">
-                <div class="flex items-center justify-between gap-2 mb-2">
-                    <p class="text-xs text-[#706f6c] dark:text-[#A1A09A]">Remaining balance by month</p>
-                    <form method="GET" action="{{ route('dashboard') }}" class="text-xs">
+        <div class="row g-3">
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                            <div class="text-body-secondary small">Remaining balance by month</div>
+                            <form method="GET" action="{{ route('dashboard') }}">
                         <select
                             name="balance_month"
                             onchange="this.form.submit()"
-                            class="rounded-sm border border-[#e3e3e0] dark:border-[#3E3E3A] bg-white dark:bg-[#161615] px-2 py-1"
+                                    class="form-select form-select-sm"
                         >
                             @php
                                 $monthSelectBase = \Carbon\Carbon::now()->copy()->startOfYear();
@@ -93,201 +124,281 @@
                         </select>
                     </form>
                 </div>
-                <div class="mt-1 rounded-sm border border-dashed border-[#e3e3e0] dark:border-[#3E3E3A] bg-[#f9f9f6] dark:bg-[#1b1b18] px-3 py-2 text-xs space-y-2">
-                    <div class="flex justify-between">
-                        <span>{{ $balanceMonth->format('M Y') }}</span>
-                        <span class="font-semibold">{{ number_format($remainingBalanceByMonth, 2) }}</span>
+                        <div class="d-flex justify-content-between align-items-baseline mt-2">
+                            <span class="text-body-secondary small">{{ $balanceMonth->format('M Y') }}</span>
+                            <span class="fw-semibold">{{ number_format($remainingBalanceByMonth, 2) }}</span>
+                        </div>
+
+                        <div class="mt-2 small">
+                            @if ($dailyRemainingByMonth->isEmpty())
+                                <div class="text-body-secondary">
+                                    No expenses recorded for this month yet.
+                                </div>
+                            @else
+                                <div class="table-responsive" style="max-height: 180px;">
+                                    <table class="table table-sm mb-0">
+                                        <tbody>
+                                            @foreach ($dailyRemainingByMonth as $day)
+                                                <tr>
+                                                    <td class="text-body-secondary">
+                                                        {{ \Carbon\Carbon::parse($day['date'])->format('M d') }}
+                                                    </td>
+                                                    <td class="text-end fw-semibold">
+                                                        {{ number_format($day['remaining'], 2) }}
+                                                    </td>
+                                                </tr>
+                                            @endforeach
+                                        </tbody>
+                                    </table>
+                                </div>
+                            @endif
+                        </div>
                     </div>
-                    <div class="max-h-40 overflow-y-auto mt-1 border-t border-[#e3e3e0] dark:border-[#3E3E3A] pt-2">
-                        @if ($dailyRemainingByMonth->isEmpty())
-                            <p class="text-[11px] text-[#706f6c] dark:text-[#A1A09A]">
-                                No expenses recorded for this month yet.
-                            </p>
-                        @else
-                            <table class="w-full text-[11px]">
-                                <tbody>
-                                    @foreach ($dailyRemainingByMonth as $day)
-                                        <tr class="flex justify-between">
-                                            <td class="pr-2">
-                                                {{ \Carbon\Carbon::parse($day['date'])->format('M d') }}
-                                            </td>
-                                            <td class="text-right">
-                                                {{ number_format($day['remaining'], 2) }}
-                                            </td>
-                                        </tr>
-                                    @endforeach
-                                </tbody>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-12 col-lg-8">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
+                            <h2 class="h6 mb-0">Cycle income vs expenses</h2>
+                            <div class="text-body-secondary small">Daily totals within current cycle</div>
+                        </div>
+                        <div style="height: 280px;">
+                            <canvas id="cycleChart" class="w-100 h-100"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-lg-4">
+                <div class="vstack gap-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <h2 class="h6 mb-3">Quick actions</h2>
+                            <div class="list-group">
+                                <a href="{{ route('transactions.create') }}?type=income" class="list-group-item list-group-item-action">
+                                    + Add income
+                                </a>
+                                <a href="{{ route('transactions.create') }}?type=expense" class="list-group-item list-group-item-action">
+                                    − Add expense
+                                </a>
+                                <a href="{{ route('categories.index') }}" class="list-group-item list-group-item-action">
+                                    Manage categories
+                                </a>
+                                <a href="{{ route('settings.cycle.edit') }}" class="list-group-item list-group-item-action">
+                                    Adjust cycle / payday
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-body">
+                            <h2 class="h6 mb-3">Cycle details</h2>
+                            <dl class="row mb-0 small">
+                                <dt class="col-6 text-body-secondary">Total income</dt>
+                                <dd class="col-6 text-end fw-semibold">{{ number_format($totalIncome, 2) }}</dd>
+                                <dt class="col-6 text-body-secondary">Total expenses</dt>
+                                <dd class="col-6 text-end fw-semibold">{{ number_format($totalExpense, 2) }}</dd>
+                            </dl>
+                            @if ($totalIncome > 0)
+                                <div class="text-body-secondary small pt-2 border-top mt-2">
+                                    {{ number_format($totalExpense / $totalIncome * 100, 1) }}% of Total Income used
+                                </div>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex align-items-start justify-content-between gap-3 flex-wrap mb-3">
+                    <div>
+                        <h2 class="h6 fw-semibold mb-1">Expense analysis</h2>
+                        <div class="text-body-secondary small">
+                            Filter by date range, main category, and sub category.
+                        </div>
+                    </div>
+                    <form method="GET" action="{{ route('dashboard') }}" class="row g-2 align-items-end">
+                        <div class="col-12 col-sm-6 col-lg">
+                            <label class="form-label small mb-1">From</label>
+                            <input type="date" name="start_date" value="{{ $filterStartDate }}" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-12 col-sm-6 col-lg">
+                            <label class="form-label small mb-1">To</label>
+                            <input type="date" name="end_date" value="{{ $filterEndDate }}" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-12 col-sm-6 col-lg">
+                            <label class="form-label small mb-1">Main category</label>
+                            <select id="filter_main_category_id" name="main_category_id" class="form-select form-select-sm">
+                                <option value="">All</option>
+                                @foreach ($mainCategories as $main)
+                                    <option value="{{ $main->id }}" @selected($filterMainCategoryId === $main->id)>{{ $main->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-12 col-sm-6 col-lg">
+                            <label class="form-label small mb-1">Sub category</label>
+                            <select id="filter_category_id" name="category_id" class="form-select form-select-sm">
+                                <option value="">All</option>
+                                @foreach ($categories as $category)
+                                    <option value="{{ $category->id }}" data-main-category-id="{{ $category->main_category_id ?? '' }}" @selected($filterCategoryId === $category->id)>{{ $category->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-12 col-lg-auto d-flex gap-2">
+                            <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+                            <a href="{{ route('dashboard') }}" class="btn btn-outline-secondary btn-sm">Reset</a>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-12 col-lg-6">
+                        <div class="h6 mb-2">Expenses by category</div>
+                        <div style="height: 280px;">
+                            <canvas id="expenseCategoryPie" class="w-100 h-100"></canvas>
+                        </div>
+                    </div>
+                    <div class="col-12 col-lg-6 d-flex align-items-center">
+                        <div>
+                            <div class="h6 mb-2">Total expenses (filtered)</div>
+                            <div class="display-6 fw-semibold">{{ number_format($filteredExpenseTotal, 2) }}</div>
+                            <div class="text-body-secondary small mt-1">
+                                For the selected date range and categories
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <h2 class="h6 fw-semibold mb-1">Income by month</h2>
+                <div class="text-body-secondary small mb-3">
+                    Monthly income for the selected date range (use the filters above, then Apply).
+                </div>
+                <div style="height: 280px;">
+                    <canvas id="incomeByMonthBar" class="w-100 h-100"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="dayTransactionsModal" tabindex="-1" aria-labelledby="dayTransactionsModalTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-scrollable modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title h5 mb-0" id="dayTransactionsModalTitle">Transactions</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p id="dayTransactionsModalLoading" class="text-body-secondary mb-0">Loading…</p>
+                    <p id="dayTransactionsModalError" class="text-danger mb-0 d-none"></p>
+                    <div id="dayTransactionsModalContent" class="d-none">
+                        <div class="table-responsive">
+                            <table class="table table-sm align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Type</th>
+                                        <th scope="col" class="text-end">Amount</th>
+                                        <th scope="col">Category</th>
+                                        <th scope="col">Description</th>
+                                        <th scope="col"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dayTransactionsModalTbody"></tbody>
                             </table>
-                        @endif
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div class="lg:col-span-2">
-                <div class="rounded-lg border border-[#e3e3e0] dark:border-[#3E3E3A] bg-white dark:bg-[#161615] p-4">
-                    <div class="flex items-center justify-between mb-3">
-                        <h2 class="text-sm font-medium">Cycle income vs expenses</h2>
-                        <p class="text-xs text-[#706f6c] dark:text-[#A1A09A]">
-                            Daily totals within current cycle
-                        </p>
-                    </div>
-                    <div class="h-64">
-                        <canvas id="cycleChart" class="w-full h-full"></canvas>
-                    </div>
-                </div>
-            </div>
-
-            <div class="space-y-4">
-                <div class="rounded-lg border border-[#e3e3e0] dark:border-[#3E3E3A] bg-white dark:bg-[#161615] p-4">
-                    <h2 class="text-sm font-medium mb-3">Quick actions</h2>
-                    <div class="space-y-2 text-sm">
-                        <a href="{{ route('transactions.create') }}?type=income" class="block px-3 py-2 rounded-sm border border-[#19140035] dark:border-[#3E3E3A] hover:border-black dark:hover:border-white">
-                            + Add income
-                        </a>
-                        <a href="{{ route('transactions.create') }}?type=expense" class="block px-3 py-2 rounded-sm border border-[#19140035] dark:border-[#3E3E3A] hover:border-black dark:hover:border-white">
-                            − Add expense
-                        </a>
-                        <a href="{{ route('categories.index') }}" class="block px-3 py-2 rounded-sm border border-[#19140035] dark:border-[#3E3E3A] hover:border-black dark:hover:border-white">
-                            Manage categories
-                        </a>
-                        <a href="{{ route('settings.cycle.edit') }}" class="block px-3 py-2 rounded-sm border border-[#19140035] dark:border-[#3E3E3A] hover:border-black dark:hover:border-white">
-                            Adjust cycle / payday
-                        </a>
-                    </div>
-                </div>
-
-                <div class="rounded-lg border border-[#e3e3e0] dark:border-[#3E3E3A] bg-white dark:bg-[#161615] p-4 text-sm">
-                    <h2 class="text-sm font-medium mb-2">Cycle details</h2>
-                    <dl class="space-y-1">
-                        <div class="flex justify-between">
-                            <dt class="text-[#706f6c] dark:text-[#A1A09A]">Total income</dt>
-                            <dd class="font-medium">{{ number_format($totalIncome, 2) }}</dd>
                         </div>
-                        <div class="flex justify-between">
-                            <dt class="text-[#706f6c] dark:text-[#A1A09A]">Total expenses</dt>
-                            <dd class="font-medium">{{ number_format($totalExpense, 2) }}</dd>
-                        </div>
-                        @if ($totalIncome > 0)
-                        <div class="flex justify-between pt-1 border-t border-[#e3e3e0] dark:border-[#3E3E3A] mt-2">
-                            <dt class="text-[#706f6c] dark:text-[#A1A09A] text-xs">{{ number_format($totalExpense / $totalIncome * 100, 1) }}% of Total Income used</dt>
-                        </div>
-                        @endif
-                    </dl>
-                </div>
-            </div>
-        </div>
-
-        <div class="rounded-lg border border-[#e3e3e0] dark:border-[#3E3E3A] bg-white dark:bg-[#161615] p-4 space-y-4">
-            <div class="flex flex-col md:flex-row md:items-end md:justify-between md:gap-6 gap-4">
-                <div class="min-w-0">
-                    <h2 class="text-sm font-semibold mb-1.5">Expense analysis</h2>
-                    <p class="text-xs text-[#706f6c] dark:text-[#A1A09A] leading-relaxed max-w-md">
-                        Filter by date range, main category, and sub category.
-                    </p>
-                </div>
-                <form method="GET" action="{{ route('dashboard') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs flex-1 min-w-0 lg:max-w-3xl">
-                    <div>
-                        <label class="block mb-1 font-medium text-[#1b1b18] dark:text-[#e3e3e0]">From</label>
-                        <input
-                            type="date"
-                            name="start_date"
-                            value="{{ $filterStartDate }}"
-                            class="w-full rounded-sm border border-[#e3e3e0] dark:border-[#3E3E3A] bg-white dark:bg-[#161615] px-2 py-1.5"
-                        >
-                    </div>
-                    <div>
-                        <label class="block mb-1 font-medium text-[#1b1b18] dark:text-[#e3e3e0]">To</label>
-                        <input
-                            type="date"
-                            name="end_date"
-                            value="{{ $filterEndDate }}"
-                            class="w-full rounded-sm border border-[#e3e3e0] dark:border-[#3E3E3A] bg-white dark:bg-[#161615] px-2 py-1.5"
-                        >
-                    </div>
-                    <div>
-                        <label class="block mb-1 font-medium text-[#1b1b18] dark:text-[#e3e3e0]">Main category</label>
-                        <select
-                            id="filter_main_category_id"
-                            name="main_category_id"
-                            class="w-full rounded-sm border border-[#e3e3e0] dark:border-[#3E3E3A] bg-white dark:bg-[#161615] px-2 py-1.5"
-                        >
-                            <option value="">All</option>
-                            @foreach ($mainCategories as $main)
-                                <option value="{{ $main->id }}" @selected($filterMainCategoryId === $main->id)>
-                                    {{ $main->name }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block mb-1 font-medium text-[#1b1b18] dark:text-[#e3e3e0]">Sub category</label>
-                        <select
-                            id="filter_category_id"
-                            name="category_id"
-                            class="w-full rounded-sm border border-[#e3e3e0] dark:border-[#3E3E3A] bg-white dark:bg-[#161615] px-2 py-1.5"
-                        >
-                            <option value="">All</option>
-                            @foreach ($categories as $category)
-                                <option
-                                    value="{{ $category->id }}"
-                                    data-main-category-id="{{ $category->main_category_id ?? '' }}"
-                                    @selected($filterCategoryId === $category->id)
-                                >
-                                    {{ $category->name }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="flex items-end gap-2">
-                        <button
-                            type="submit"
-                            class="px-3 py-1.5 rounded-sm bg-[#1b1b18] text-white border border-black text-xs hover:bg-black"
-                        >
-                            Apply
-                        </button>
-                        <a
-                            href="{{ route('dashboard') }}"
-                            class="px-3 py-1.5 rounded-sm border border-[#19140035] dark:border-[#3E3E3A]"
-                        >
-                            Reset
-                        </a>
-                    </div>
-                </form>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <div>
-                    <h3 class="text-xs font-medium mb-2">Expenses by category</h3>
-                    <div class="h-64">
-                        <canvas id="expenseCategoryPie" class="w-full h-full"></canvas>
                     </div>
                 </div>
-                <div class="flex flex-col justify-center">
-                    <h3 class="text-xs font-medium mb-2">Total expenses (filtered)</h3>
-                    <p class="text-3xl font-semibold">
-                        {{ number_format($filteredExpenseTotal, 2) }}
-                    </p>
-                    <p class="text-xs text-[#706f6c] dark:text-[#A1A09A] mt-1">
-                        For the selected date range and categories
-                    </p>
-                </div>
-            </div>
-        </div>
-
-        <div class="rounded-lg border border-[#e3e3e0] dark:border-[#3E3E3A] bg-white dark:bg-[#161615] p-4">
-            <h2 class="text-sm font-semibold mb-1.5">Income by month</h2>
-            <p class="text-xs text-[#706f6c] dark:text-[#A1A09A] mb-4 leading-relaxed">
-                Monthly income for the selected date range (use the filters above, then Apply).
-            </p>
-            <div class="h-64">
-                <canvas id="incomeByMonthBar" class="w-full h-full"></canvas>
             </div>
         </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        (function () {
+            const modalEl = document.getElementById('dayTransactionsModal');
+            const titleEl = document.getElementById('dayTransactionsModalTitle');
+            const loadingEl = document.getElementById('dayTransactionsModalLoading');
+            const errorEl = document.getElementById('dayTransactionsModalError');
+            const contentEl = document.getElementById('dayTransactionsModalContent');
+            const tbodyEl = document.getElementById('dayTransactionsModalTbody');
+            if (!modalEl || !tbodyEl) return;
+
+            const url = @json(route('transactions.by-date'));
+
+            function esc(s) {
+                return String(s ?? '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+            }
+
+            document.querySelectorAll('.js-day-budget-transactions').forEach((btn) => {
+                btn.addEventListener('click', async () => {
+                    const date = btn.getAttribute('data-date');
+                    const label = btn.getAttribute('data-date-label') || date;
+                    titleEl.textContent = 'Transactions — ' + label;
+                    loadingEl.classList.remove('d-none');
+                    errorEl.classList.add('d-none');
+                    errorEl.textContent = '';
+                    contentEl.classList.add('d-none');
+                    tbodyEl.replaceChildren();
+                    const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+                    modal.show();
+
+                    try {
+                        const res = await fetch(url + '?date=' + encodeURIComponent(date), {
+                            headers: {
+                                Accept: 'application/json',
+                                'X-Requested-With': 'XMLHttpRequest',
+                            },
+                        });
+                        if (!res.ok) throw new Error('Could not load transactions.');
+                        const data = await res.json();
+                        const rows = data.transactions || [];
+                        loadingEl.classList.add('d-none');
+                        if (rows.length === 0) {
+                            const tr = document.createElement('tr');
+                            const td = document.createElement('td');
+                            td.colSpan = 5;
+                            td.className = 'text-body-secondary';
+                            td.textContent = 'No transactions for this date.';
+                            tr.appendChild(td);
+                            tbodyEl.appendChild(tr);
+                        } else {
+                            rows.forEach((t) => {
+                                const tr = document.createElement('tr');
+                                const typeLabel = t.type === 'income' ? 'Income' : 'Expense';
+                                const sign = t.type === 'income' ? '+' : '−';
+                                tr.innerHTML =
+                                    '<td>' + esc(typeLabel) + '</td>' +
+                                    '<td class="text-end text-nowrap fw-semibold">' + esc(sign + t.formatted_amount) + '</td>' +
+                                    '<td>' + esc(t.category_name || '—') + '</td>' +
+                                    '<td class="small text-break">' + esc(t.description || '—') + '</td>' +
+                                    '<td><a href="' + esc(t.show_url) + '" class="btn btn-sm btn-outline-secondary">View</a></td>';
+                                tbodyEl.appendChild(tr);
+                            });
+                        }
+                        contentEl.classList.remove('d-none');
+                    } catch (e) {
+                        loadingEl.classList.add('d-none');
+                        errorEl.textContent = e.message || 'Something went wrong.';
+                        errorEl.classList.remove('d-none');
+                    }
+                });
+            });
+        })();
+    </script>
     <script>
         (function () {
             const mainSelect = document.getElementById('filter_main_category_id');

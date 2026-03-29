@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-bs-theme="dark">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,59 +7,76 @@
 
         <title>{{ config('app.name', 'Daily Expense Tracker') }}</title>
 
-        @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
-            @vite(['resources/css/app.css', 'resources/js/app.js'])
-        @endif
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+        <link rel="stylesheet" href="{{ asset('app.css') }}">
     </head>
-    <body class="min-h-screen bg-[#FDFDFC] dark:bg-[#0a0a0a] text-[#1b1b18] dark:text-[#EDEDEC]">
-        <div class="min-h-screen flex flex-col">
-            <nav class="border-b border-[#e3e3e0] dark:border-[#3E3E3A] bg-white/80 dark:bg-[#161615]/80 backdrop-blur">
-                <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-14">
-                    <div class="flex items-center gap-2">
-                        <span class="inline-flex items-center justify-center rounded-full bg-[#fff2f2] dark:bg-[#1D0002] w-7 h-7 text-sm font-semibold text-[#f53003] dark:text-[#FF4433]">
-                            ₭
-                        </span>
-                        <a href="{{ route('dashboard') }}" class="font-semibold text-sm">
-                            Daily Expense Tracker
-                        </a>
-                    </div>
-                    <div class="flex items-center gap-4 text-sm">
-                        <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'font-semibold' : 'text-[#706f6c] dark:text-[#A1A09A]' }}">
-                            Dashboard
-                        </a>
-                        <a href="{{ route('transactions.index') }}" class="{{ request()->routeIs('transactions.*') ? 'font-semibold' : 'text-[#706f6c] dark:text-[#A1A09A]' }}">
-                            Transactions
-                        </a>
-                        <a href="{{ route('main-categories.index') }}" class="{{ request()->routeIs('main-categories.*') ? 'font-semibold' : 'text-[#706f6c] dark:text-[#A1A09A]' }}">
-                            Main categories
-                        </a>
-                        <a href="{{ route('categories.index') }}" class="{{ request()->routeIs('categories.*') ? 'font-semibold' : 'text-[#706f6c] dark:text-[#A1A09A]' }}">
-                            Sub categories
-                        </a>
-                        <a href="{{ route('settings.cycle.edit') }}" class="{{ request()->routeIs('settings.cycle.*') ? 'font-semibold' : 'text-[#706f6c] dark:text-[#A1A09A]' }}">
-                            Cycle
-                        </a>
-                        <form method="POST" action="{{ route('logout') }}" class="ml-4">
-                            @csrf
-                            <button type="submit" class="px-3 py-1.5 rounded-sm border border-[#19140035] dark:border-[#3E3E3A] text-xs hover:border-[#1915014a] dark:hover:border-[#62605b]">
-                                Log out
+    <body>
+        <div class="min-vh-100 d-flex flex-column">
+            <nav class="navbar navbar-expand-lg border-bottom bg-body-tertiary">
+                <div class="container-lg">
+                    <a class="navbar-brand fw-semibold d-flex align-items-center gap-2" href="{{ route('dashboard') }}">
+                        <span class="app-brand-badge">₭</span>
+                        Daily Expense Tracker
+                    </a>
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#appNavbar" aria-controls="appNavbar" aria-expanded="false" aria-label="Toggle navigation">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+
+                    <div class="collapse navbar-collapse" id="appNavbar">
+                        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                            <li class="nav-item">
+                                <a class="nav-link @if(request()->routeIs('dashboard')) active fw-semibold @endif" href="{{ route('dashboard') }}">
+                                    Dashboard
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @if(request()->routeIs('transactions.*')) active fw-semibold @endif" href="{{ route('transactions.index') }}">
+                                    Transactions
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @if(request()->routeIs('main-categories.*')) active fw-semibold @endif" href="{{ route('main-categories.index') }}">
+                                    Main categories
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @if(request()->routeIs('categories.*')) active fw-semibold @endif" href="{{ route('categories.index') }}">
+                                    Sub categories
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @if(request()->routeIs('settings.cycle.*')) active fw-semibold @endif" href="{{ route('settings.cycle.edit') }}">
+                                    Cycle
+                                </a>
+                            </li>
+                        </ul>
+
+                        <div class="d-flex align-items-center gap-2">
+                            <button type="button" class="btn btn-outline-secondary btn-sm" id="themeToggle">
+                                Toggle theme
                             </button>
-                        </form>
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <button type="submit" class="btn btn-outline-danger btn-sm">
+                                    Log out
+                                </button>
+                            </form>
+                        </div>
                     </div>
                 </div>
             </nav>
 
-            <main class="flex-1">
-                <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <main class="flex-grow-1">
+                <div class="container-lg py-4">
                     @if (session('status'))
-                        <div class="mb-4 rounded-md border border-[#19140035] dark:border-[#3E3E3A] bg-white dark:bg-[#161615] px-4 py-3 text-sm">
+                        <div class="alert alert-info mb-3" role="alert">
                             {{ session('status') }}
                         </div>
                     @endif
 
                     @if ($errors->any())
-                        <div class="mb-4 rounded-md border border-[#f53003] text-[#f53003] bg-[#fff2f2] dark:border-[#FF4433] dark:text-[#FF4433] dark:bg-[#1D0002] px-4 py-3 text-sm">
-                            <ul class="list-disc list-inside space-y-1">
+                        <div class="alert alert-danger mb-3" role="alert">
+                            <ul class="mb-0">
                                 @foreach ($errors->all() as $error)
                                     <li>{{ $error }}</li>
                                 @endforeach
@@ -71,6 +88,27 @@
                 </div>
             </main>
         </div>
+
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+        <script>
+            (function () {
+                const root = document.documentElement;
+                const key = 'app.theme';
+                const saved = localStorage.getItem(key);
+                if (saved === 'light' || saved === 'dark') {
+                    root.setAttribute('data-bs-theme', saved);
+                }
+
+                const btn = document.getElementById('themeToggle');
+                if (!btn) return;
+                btn.addEventListener('click', () => {
+                    const current = root.getAttribute('data-bs-theme') === 'light' ? 'light' : 'dark';
+                    const next = current === 'dark' ? 'light' : 'dark';
+                    root.setAttribute('data-bs-theme', next);
+                    localStorage.setItem(key, next);
+                });
+            })();
+        </script>
     </body>
 </html>
 

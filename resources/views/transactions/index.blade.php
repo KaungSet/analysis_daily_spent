@@ -1,102 +1,98 @@
 <x-layouts.app>
-    <div class="flex items-center justify-between mb-4">
-        <h1 class="text-xl font-semibold">Transactions</h1>
-        <a href="{{ route('transactions.create') }}" class="px-3 py-1.5 rounded-sm border border-[#19140035] dark:border-[#3E3E3A] text-sm hover:border-black dark:hover:border-white">
+    <div class="d-flex align-items-center justify-content-between gap-3 flex-wrap mb-3">
+        <h1 class="h4 fw-semibold mb-0">Transactions</h1>
+        <a href="{{ route('transactions.create') }}" class="btn btn-primary btn-sm">
             + Add transaction
         </a>
     </div>
 
-    <form method="GET" class="mb-4 grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
-        <div>
-            <label class="block mb-1">From</label>
-            <input
-                type="date"
-                name="start_date"
-                value="{{ $startDate }}"
-                class="w-full rounded-sm border border-[#e3e3e0] dark:border-[#3E3E3A] bg-white dark:bg-[#161615] px-3 py-1.5 text-sm"
-            >
-        </div>
-        <div>
-            <label class="block mb-1">To</label>
-            <input
-                type="date"
-                name="end_date"
-                value="{{ $endDate }}"
-                class="w-full rounded-sm border border-[#e3e3e0] dark:border-[#3E3E3A] bg-white dark:bg-[#161615] px-3 py-1.5 text-sm"
-            >
-        </div>
-        <div class="flex items-end gap-2">
-            <button type="submit" class="px-4 py-1.5 rounded-sm bg-[#1b1b18] text-white border border-black text-sm hover:bg-black">
-                Filter
-            </button>
-            <a href="{{ route('transactions.index') }}" class="px-3 py-1.5 rounded-sm border border-[#19140035] dark:border-[#3E3E3A] text-sm">
-                Clear
-            </a>
+    <form method="GET" class="card mb-3">
+        <div class="card-body">
+            <div class="row g-2 align-items-end">
+                <div class="col-12 col-sm-4">
+                    <label class="form-label small mb-1">From</label>
+                    <input type="date" name="start_date" value="{{ $startDate }}" class="form-control form-control-sm">
+                </div>
+                <div class="col-12 col-sm-4">
+                    <label class="form-label small mb-1">To</label>
+                    <input type="date" name="end_date" value="{{ $endDate }}" class="form-control form-control-sm">
+                </div>
+                <div class="col-12 col-sm-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary btn-sm">
+                        Filter
+                    </button>
+                    <a href="{{ route('transactions.index') }}" class="btn btn-outline-secondary btn-sm">
+                        Clear
+                    </a>
+                </div>
+            </div>
         </div>
     </form>
 
     @if ($transactions->isEmpty())
-        <p class="text-sm text-[#706f6c] dark:text-[#A1A09A]">
+        <p class="text-body-secondary">
             No transactions found for this period.
         </p>
     @else
-        <div class="overflow-hidden rounded-lg border border-[#e3e3e0] dark:border-[#3E3E3A] bg-white dark:bg-[#161615]">
-            <table class="min-w-full text-sm">
-                <thead class="bg-[#FDFDFC] dark:bg-[#0a0a0a] border-b border-[#e3e3e0] dark:border-[#3E3E3A]">
+        <div class="card">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead>
                     <tr>
-                        <th class="px-4 py-2 text-left font-medium">Date</th>
-                        <th class="px-4 py-2 text-left font-medium">Type</th>
-                        <th class="px-4 py-2 text-left font-medium">Category</th>
-                        <th class="px-4 py-2 text-left font-medium">Description</th>
-                        <th class="px-4 py-2 text-right font-medium">Amount</th>
-                        <th class="px-4 py-2 text-right font-medium w-32">Actions</th>
+                        <th scope="col">Date</th>
+                        <th scope="col">Type</th>
+                        <th scope="col">Category</th>
+                        <th scope="col">Description</th>
+                        <th scope="col" class="text-end">Amount</th>
+                        <th scope="col" class="text-end" style="width: 160px;">Actions</th>
                     </tr>
-                </thead>
-                <tbody>
+                    </thead>
+                    <tbody>
                     @foreach ($transactions as $transaction)
-                        <tr class="border-t border-[#e3e3e0] dark:border-[#3E3E3A]">
-                            <td class="px-4 py-2 align-top">
+                        <tr>
+                            <td>
                                 {{ $transaction->transaction_date->format('M d, Y') }}
                             </td>
-                            <td class="px-4 py-2 align-top">
+                            <td>
                                 @if ($transaction->type === 'income')
-                                    <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Income</span>
+                                    <span class="badge text-bg-success">Income</span>
                                 @else
-                                    <span class="text-xs px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">Expense</span>
+                                    <span class="badge text-bg-danger">Expense</span>
                                 @endif
                             </td>
-                            <td class="px-4 py-2 align-top">
+                            <td>
                                 {{ $transaction->category?->name ?? '—' }}
                             </td>
-                            <td class="px-4 py-2 align-top text-[#706f6c] dark:text-[#A1A09A]">
+                            <td class="text-body-secondary">
                                 {{ $transaction->description }}
                             </td>
-                            <td class="px-4 py-2 align-top text-right font-medium">
+                            <td class="text-end fw-semibold">
                                 @if ($transaction->type === 'income') + @else − @endif
                                 {{ number_format($transaction->amount, 2) }}
                             </td>
-                            <td class="px-4 py-2 align-top text-right space-x-2">
-                                <a href="{{ route('transactions.show', $transaction) }}" class="text-xs underline underline-offset-2">
+                            <td class="text-end">
+                                <a href="{{ route('transactions.show', $transaction) }}" class="btn btn-outline-secondary btn-sm">
                                     View
                                 </a>
-                                <a href="{{ route('transactions.edit', $transaction) }}" class="text-xs underline underline-offset-2">
+                                <a href="{{ route('transactions.edit', $transaction) }}" class="btn btn-outline-secondary btn-sm">
                                     Edit
                                 </a>
-                                <form action="{{ route('transactions.destroy', $transaction) }}" method="POST" class="inline">
+                                <form action="{{ route('transactions.destroy', $transaction) }}" method="POST" class="d-inline">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="text-xs text-[#f53003] dark:text-[#FF4433] underline underline-offset-2" onclick="return confirm('Delete this transaction?')">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm" onclick="return confirm('Delete this transaction?')">
                                         Delete
                                     </button>
                                 </form>
                             </td>
                         </tr>
                     @endforeach
-                </tbody>
-            </table>
+                    </tbody>
+                </table>
+            </div>
         </div>
 
-        <div class="mt-4">
+        <div class="mt-3">
             {{ $transactions->links() }}
         </div>
     @endif

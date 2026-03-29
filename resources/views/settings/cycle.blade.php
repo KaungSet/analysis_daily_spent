@@ -1,22 +1,25 @@
 <x-layouts.app>
-    <div class="max-w-md">
-        <h1 class="text-xl font-semibold mb-4">Cycle / payday settings</h1>
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
+            <div class="card">
+                <div class="card-body">
+                    <h1 class="h5 fw-semibold mb-2">Cycle / payday settings</h1>
 
-        <p class="text-sm text-[#706f6c] dark:text-[#A1A09A] mb-4">
+                    <p class="text-body-secondary mb-3">
             Choose the day of the month you usually get paid.
             Your budgeting cycle will automatically run from that day to the same day next month.
         </p>
 
-        <form method="POST" action="{{ route('settings.cycle.update') }}" class="space-y-4">
+                    <form method="POST" action="{{ route('settings.cycle.update') }}" class="vstack gap-3">
             @csrf
             @method('PUT')
 
             <div>
-                <label for="payday_day_of_month" class="block text-sm mb-1">Payday (day of month)</label>
+                <label for="payday_day_of_month" class="form-label small mb-1">Payday (day of month)</label>
                 <select
                     id="payday_day_of_month"
                     name="payday_day_of_month"
-                    class="w-full rounded-sm border border-[#e3e3e0] dark:border-[#3E3E3A] bg-white dark:bg-[#161615] px-3 py-2 text-sm"
+                            class="form-select"
                 >
                     @for ($day = 1; $day <= 31; $day++)
                         <option value="{{ $day }}" @selected(old('payday_day_of_month', $paydayDay) == $day)>
@@ -24,25 +27,25 @@
                         </option>
                     @endfor
                 </select>
-                <p class="mt-1 text-xs text-[#706f6c] dark:text-[#A1A09A]">
+                <div class="form-text">
                     Your cycle runs from this day to the day before the next same date (e.g. 8th → Mar 8 – Apr 7).
-                </p>
+                </div>
             </div>
 
-            <div class="flex items-center justify-between">
-                <span class="text-xs text-[#706f6c] dark:text-[#A1A09A]">
+            <div class="d-flex justify-content-between align-items-center pt-2">
+                <span class="text-body-secondary small">
                     Current cycle:
                     {{ $currentCycleStart->format('M d, Y') }} – {{ $currentCycleEnd->format('M d, Y') }}
                 </span>
 
-                <button
-                    type="submit"
-                    class="px-4 py-2 rounded-sm bg-[#1b1b18] text-white text-sm border border-black hover:bg-black"
-                >
+                <button type="submit" class="btn btn-primary">
                     Save payday
                 </button>
             </div>
         </form>
+                </div>
+            </div>
+        </div>
     </div>
 </x-layouts.app>
 
